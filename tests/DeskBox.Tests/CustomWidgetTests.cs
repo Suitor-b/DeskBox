@@ -24,7 +24,7 @@ public sealed class CustomWidgetTests
     [InlineData(CustomWidgetTemplates.TodoAgendaTemplateId)]
     public void BuiltInPresetTemplates_ParseWithoutErrors(string templateId)
     {
-        Assert.Equal(14, CustomWidgetTemplates.BuiltInTemplateIds.Count);
+        Assert.Equal(13, CustomWidgetTemplates.BuiltInTemplateIds.Count);
         CustomWidgetTemplateBundle bundle = CustomWidgetTemplates.GetTemplateBundle(templateId);
         Assert.DoesNotContain("\"i18n\"", bundle.ManifestJson, StringComparison.Ordinal);
         Assert.NotNull(bundle.Locales);
