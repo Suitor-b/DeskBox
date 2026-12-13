@@ -384,7 +384,6 @@ public static partial class PerformanceLogger
                 $"shellKindCache={FileService.ShellKindCacheEntryCount} " +
                 $"shortcutMetadataCache={ShortcutHelper.StoredMetadataCacheEntryCount} " +
                 $"glanceStores={GlanceWidgetStore.CachedWidgetStoreCount} " +
-                $"weatherPathGates={WeatherCacheStore.PathGateCount} " +
                 $"decodedBitmapCache={DecodedBitmapCacheCount} " +
                 $"decodedBitmapMB={DecodedBitmapEstimatedBytes / (1024.0 * 1024):F1} " +
                 $"decodedBitmapLookupHits={cachePerformance.DecodedBitmapLookupHits} " +

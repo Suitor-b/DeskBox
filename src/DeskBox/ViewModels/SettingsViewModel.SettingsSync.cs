@@ -41,8 +41,6 @@ private void OnLanguageChanged()
     // repopulate in the new language (batch 48).
     _quickCaptureSettingsEditor.RefreshLocalization();
     _todoSettings.RefreshLocalization();
-    _weatherSettings.RefreshLocalization();
-    _weatherSettings.ClearCitySuggestions();
     // The performance editor's option tables and the decorative-animation
     // summary re-localize themselves (batch 50).
     _performanceSettings.RefreshLocalization();
@@ -96,7 +94,6 @@ private void OnLanguageChanged()
             // its editor (batch 48): re-project from the coordinator
             // snapshots instead of assigning shell facade properties.
             _todoSettings.Refresh();
-            _weatherSettings.Refresh();
 
             // Appearance presentation (material, density, window chrome, animation,
             // foreground, tray icon style) lives on the appearance editor now;

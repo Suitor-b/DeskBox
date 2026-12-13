@@ -701,17 +701,6 @@
                                 <FontIcon FontSize="9" Glyph="&#xE73E;" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
                             </Border>
                         </Grid>
-                        <Grid x:Name="SceneTileWeather" Grid.Row="1" Margin="6">
-                            <Border Style="{StaticResource SceneFeatureTile}">
-                                <StackPanel VerticalAlignment="Center" Spacing="7">
-                                    <controls:WidgetTitleIcon IconKind="Weather" Mode="Color" IconSize="24" HorizontalAlignment="Center"/>
-                                    <TextBlock Style="{StaticResource SceneTileLabel}" svc:Localized.Key="Weather.Title"/>
-                                </StackPanel>
-                            </Border>
-                            <Border x:Name="SceneTileWeatherCheck" Style="{StaticResource SceneTileCheck}">
-                                <FontIcon FontSize="9" Glyph="&#xE73E;" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
-                            </Border>
-                        </Grid>
                         <Grid x:Name="SceneTileMusic" Grid.Row="1" Grid.Column="1" Margin="6">
                             <Border Style="{StaticResource SceneFeatureTile}">
                                 <StackPanel VerticalAlignment="Center" Spacing="7">
@@ -1085,18 +1074,6 @@
                                         <ToggleSwitch svc:Localized.AutomationNameKey="Clipboard.Title" x:Name="Step5ClipboardToggle" Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center" OnContent="" OffContent="" Tag="Clipboard" Toggled="Step5FeatureToggle_Toggled"/>
                                     </Grid>
                                     <TextBlock Grid.Row="1" Margin="0,5,0,0" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" svc:Localized.Key="WidgetContent.Clipboard.StatusDescription"/>
-                                </Grid>
-                            </Border>
-                            <Border x:Name="Step5WeatherCard" Grid.Row="1" Grid.Column="1" Style="{StaticResource FeatureChoiceCard}">
-                                <Grid RowDefinitions="Auto,Auto">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <controls:WidgetTitleIcon IconKind="Weather" Mode="Color" IconSize="15"/>
-                                            <TextBlock VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" svc:Localized.Key="Weather.Title"/>
-                                        </StackPanel>
-                                        <ToggleSwitch svc:Localized.AutomationNameKey="Weather.Title" x:Name="Step5WeatherToggle" Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center" OnContent="" OffContent="" Tag="Weather" Toggled="Step5FeatureToggle_Toggled"/>
-                                    </Grid>
-                                    <TextBlock Grid.Row="1" Margin="0,5,0,0" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" svc:Localized.Key="Onboarding.Feature.Weather"/>
                                 </Grid>
                             </Border>
                             <Border x:Name="Step5MusicCard" Grid.Row="2" Style="{StaticResource FeatureChoiceCard}">

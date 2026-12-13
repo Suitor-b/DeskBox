@@ -239,7 +239,6 @@ public partial class SettingsViewModel
                     // fresh-install defaults and the editor's RunWrite
                     // re-projects them (the old shell mirror assignments
                     // are gone).
-                    _weatherSettings.ResetPreferences(scheduleSave: false);
                     break;
                 case WidgetKind.Clipboard:
                     _settingsService.MutateGraphUnderLock(() =>
@@ -283,7 +282,6 @@ public partial class SettingsViewModel
                 // The section editor re-projects the whole Weather surface
                 // (the old per-property notifications are its own
                 // PropertyChanged broadcasts now).
-                _weatherSettings.Refresh();
                 break;
             case WidgetKind.Clipboard:
                 ClipboardSettingsRefreshRequested?.Invoke();

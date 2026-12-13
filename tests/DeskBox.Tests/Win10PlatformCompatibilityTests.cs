@@ -125,21 +125,6 @@ public sealed class Win10PlatformCompatibilityTests : IDisposable
     }
 
     [Fact]
-    public async Task WindowsLocationHelper_RequestAccessWithTimeout_PreventsIndefiniteHang()
-    {
-        var neverCompletes = new TaskCompletionSource<GeolocationAccessStatus>();
-        GeolocationAccessStatus? timedOut = await WindowsLocationHelper.RequestAccessWithTimeoutAsync(
-            () => neverCompletes.Task,
-            TimeSpan.FromMilliseconds(40));
-        Assert.Null(timedOut);
-
-        GeolocationAccessStatus? allowed = await WindowsLocationHelper.RequestAccessWithTimeoutAsync(
-            () => Task.FromResult(GeolocationAccessStatus.Allowed),
-            TimeSpan.FromSeconds(1));
-        Assert.Equal(GeolocationAccessStatus.Allowed, allowed);
-    }
-
-    [Fact]
     public void ClipboardPlatformInterop_ExcludesWin10AndWin11TrayOverflowClasses()
     {
         Assert.True(ClipboardPlatformInterop.IsExcludedExternalPasteTargetClass("NotifyIconOverflowWindow"));

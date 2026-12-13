@@ -103,17 +103,12 @@ public sealed class WidgetCornerSettingsContractTests
     {
         string shellXaml = File.ReadAllText(TestPaths.FromRepository("src/DeskBox/Controls/WidgetShell.xaml"));
         string shellCorners = File.ReadAllText(TestPaths.FromRepository("src/DeskBox/Controls/WidgetShell.SurfaceCorners.cs"));
-        string weatherXaml = File.ReadAllText(TestPaths.FromRepository("src/DeskBox/Controls/WidgetContents/WeatherWidgetContent.xaml"));
         string musicXaml = File.ReadAllText(TestPaths.FromRepository("src/DeskBox/Controls/WidgetContents/MusicWidgetContent.xaml"));
         string musicCode = File.ReadAllText(TestPaths.FromRepository("src/DeskBox/Controls/WidgetContents/MusicWidgetContent.xaml.cs"));
         string musicCorners = File.ReadAllText(TestPaths.FromRepository("src/DeskBox/Controls/WidgetContents/MusicWidgetContent.SurfaceCorners.cs"));
         string spectrumCode = File.ReadAllText(TestPaths.FromRepository("src/DeskBox/Controls/WidgetContents/MusicSpectrumControl.cs"));
 
         // Weather Rich skin layers are sibling childless Borders (no overflowing Ellipse child clip).
-        Assert.Contains("x:Name=\"RichBackdrop\"", weatherXaml, StringComparison.Ordinal);
-        Assert.Contains("x:Name=\"RichAtmosphereGlow\"", weatherXaml, StringComparison.Ordinal);
-        Assert.Contains("x:Name=\"RichGlossOverlay\"", weatherXaml, StringComparison.Ordinal);
-        Assert.DoesNotContain("Margin=\"0,-105,-75,0\"", weatherXaml, StringComparison.Ordinal);
 
         // Music ArtworkBackdrop ("根据封面取色") and its top gloss are sibling childless Borders,
         // and bottom spectrum strips inset their X domain instead of setting Grid.CornerRadius.

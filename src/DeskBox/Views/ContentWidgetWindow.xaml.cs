@@ -271,7 +271,6 @@ public sealed partial class ContentWidgetWindow : WidgetWindowBase, IDesktopWidg
                 CreateMusicCompactPresentation(music, contentMode),
             QuickCaptureWidgetContentAdapter quickCapture =>
                 CreateQuickCaptureCompactPresentation(quickCapture, contentMode),
-            WeatherWidgetContentAdapter weather => CreateWeatherCompactPresentation(weather, contentMode),
             CustomWidgetContentAdapter custom => CreateCustomCompactPresentation(custom, contentMode, localization),
             ClipboardWidgetContentAdapter clipboard => CreateClipboardCompactPresentation(clipboard, contentMode, localization),
             SearchWidgetContentAdapter search => CreateSearchCompactPresentation(search, contentMode, localization),
@@ -567,46 +566,6 @@ public sealed partial class ContentWidgetWindow : WidgetWindowBase, IDesktopWidg
             MusicProgress: musicProgress);
     }
 
-    private WidgetCompactPresentation CreateWeatherCompactPresentation(
-        WeatherWidgetContentAdapter weather,
-        string contentMode)
-    {
-        bool isDay = weather.ViewModel.IsDay;
-        bool isAttention = IsCompactWeatherAttentionRequired(weather);
-        bool usesRichSkin = weather.ViewModel.UsesRichSkin;
-        Windows.UI.Color? colorStart = usesRichSkin
-            ? weather.ViewModel.RichBackdropTopColor
-            : null;
-        Windows.UI.Color? colorEnd = usesRichSkin
-            ? weather.ViewModel.RichBackdropBottomColor
-            : null;
-
-        return new WidgetCompactPresentation(
-            string.IsNullOrWhiteSpace(weather.ViewModel.CurrentTemperatureText)
-                ? _titleViewModel.DisplayName
-                : weather.ViewModel.CurrentTemperatureText,
-            BuildWeatherCompactSummary(weather, contentMode),
-            _descriptor.DefaultGlyph,
-            string.Empty,
-            UseStackedText: contentMode == SettingsService.WidgetCompactContentModeSmart,
-            EnableMarquee: true,
-            Progress: isAttention ? 1 : null,
-            IsAttention: isAttention,
-            IconImage: weather.ViewModel.CurrentIcon,
-            BackgroundColorStart: colorStart,
-            BackgroundColorEnd: colorEnd,
-            // Avoid the former 50 ms UI-thread particle timer (20 Canvas writes
-            // per tick). The condition-aware color field and emoji retain the
-            // weather identity without a permanent rendering tax.
-            ParticleKind: CompactParticleKind.None,
-            LiveStateKey: string.Join(
-                "|",
-                usesRichSkin,
-                weather.ViewModel.CurrentTemperatureText,
-                weather.ViewModel.CurrentDescription,
-                weather.ViewModel.PrecipitationText));
-    }
-
     private WidgetCompactPresentation CreateTodoCompactPresentation(
         TodoWidgetContentAdapter todo,
         string contentMode,
@@ -674,14 +633,6 @@ public sealed partial class ContentWidgetWindow : WidgetWindowBase, IDesktopWidg
     // CreateMusicCompactPresentation with the "0 when Duration unknown"
     // semantics preserved there.
 
-    private static bool IsCompactWeatherAttentionRequired(WeatherWidgetContentAdapter weather)
-    {
-        int code = weather.ViewModel.CurrentWeatherCode;
-        return code is >= 51 and <= 67 or
-            >= 71 and <= 86 or
-            >= 95 and <= 99;
-    }
-
     private static string NormalizeCompactSingleLine(string? text)
     {
         return string.Join(
@@ -734,27 +685,6 @@ public sealed partial class ContentWidgetWindow : WidgetWindowBase, IDesktopWidg
             .ThenByDescending(item => item.IsImportant)
             .ThenBy(item => item.DueDate ?? DateTimeOffset.MaxValue)
             .FirstOrDefault();
-    }
-
-    private static string BuildWeatherCompactSummary(
-        WeatherWidgetContentAdapter weather,
-        string contentMode)
-    {
-        if (contentMode == SettingsService.WidgetCompactContentModeMinimal)
-        {
-            return string.Empty;
-        }
-
-        string description = weather.ViewModel.CurrentDescription;
-        if (contentMode != SettingsService.WidgetCompactContentModeSmart ||
-            string.IsNullOrWhiteSpace(weather.ViewModel.PrecipitationText))
-        {
-            return description;
-        }
-
-        return string.IsNullOrWhiteSpace(description)
-            ? weather.ViewModel.PrecipitationText
-            : $"{description} · {weather.ViewModel.PrecipitationText}";
     }
 
     protected override async Task OnCompactPrimaryActionRequestedAsync()
@@ -974,9 +904,7 @@ public sealed partial class ContentWidgetWindow : WidgetWindowBase, IDesktopWidg
         bool hasImageBackground =
             ContentWidgetShell.CustomBackgroundSource is not null ||
             ContentWidgetShell.CustomBackgroundPanoramaSource is not null ||
-            Config.WidgetKind is WidgetKind.Glance or WidgetKind.Music ||
-            (Config.WidgetKind == WidgetKind.Weather &&
-             SettingsService.Settings.Weather.WeatherSkin == SettingsService.WeatherSkinRich);
+            Config.WidgetKind is WidgetKind.Glance or WidgetKind.Music;
         double effectivePlateOpacity =
             WidgetMaterialVisualCalculator.ResolveEffectivePlateOpacity(
                 materialType,
@@ -1648,7 +1576,6 @@ IsHideAnimationRunning = true;
             TodoWidgetContentAdapter todo => todo.ViewModel,
             GlanceWidgetContentAdapter glance => glance.ViewModel,
             MusicWidgetContentAdapter music => music.ViewModel,
-            WeatherWidgetContentAdapter weather => weather.ViewModel,
             QuickCaptureWidgetContentAdapter quickCapture => quickCapture.ViewModel,
             CustomWidgetContentAdapter custom => custom.ViewModel,
             ClipboardWidgetContentAdapter clipboard => clipboard.ViewModel,
@@ -1727,17 +1654,6 @@ IsHideAnimationRunning = true;
 
         return widgetKind switch
         {
-            WidgetKind.Weather => propertyName is
-                nameof(WeatherWidgetViewModel.CurrentCondition) or
-                nameof(WeatherWidgetViewModel.IsDay) or
-                nameof(WeatherWidgetViewModel.UsesRichSkin) or
-                nameof(WeatherWidgetViewModel.RichSkinUsesLightText) or
-                nameof(WeatherWidgetViewModel.RichBackdropTopColor) or
-                nameof(WeatherWidgetViewModel.RichBackdropBottomColor) or
-                nameof(WeatherWidgetViewModel.CurrentWeatherCode) or
-                nameof(WeatherWidgetViewModel.CurrentTemperatureText) or
-                nameof(WeatherWidgetViewModel.CurrentDescription) or
-                nameof(WeatherWidgetViewModel.PrecipitationText),
             WidgetKind.Music => propertyName is
                 nameof(MusicWidgetViewModel.Title) or
                 nameof(MusicWidgetViewModel.Artist) or

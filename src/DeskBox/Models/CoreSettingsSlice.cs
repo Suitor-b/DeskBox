@@ -52,7 +52,7 @@ public sealed class CoreSettingsSlice
     public bool SilentStartup { get; set; }
 
     /// <summary>Whether DeskBox should check for updates in the background.</summary>
-    public bool AutoCheckForUpdates { get; set; } = true;
+    public bool AutoCheckForUpdates { get; set; }
 
     /// <summary>Last time DeskBox successfully attempted an update check.</summary>
     public DateTimeOffset? LastUpdateCheckAt { get; set; }

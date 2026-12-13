@@ -147,18 +147,6 @@ internal static class PgoProfileSeedRunner
                 },
                 new WidgetConfig
                 {
-                    Id = "pgo-weather",
-                    WidgetKind = WidgetKind.Weather,
-                    Name = "Weather",
-                    X = 740,
-                    Y = 40,
-                    Width = 320,
-                    Height = 220,
-                    BoundsCoordinateVersion = WidgetConfig.CurrentBoundsCoordinateVersion,
-                    IsVisible = true
-                },
-                new WidgetConfig
-                {
                     Id = "pgo-glance",
                     WidgetKind = WidgetKind.Glance,
                     Name = "Glance",

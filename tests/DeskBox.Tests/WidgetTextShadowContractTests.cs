@@ -324,10 +324,6 @@ public sealed class WidgetTextShadowContractTests
             static e => e.Ancestors().Any(static a => a.Name.LocalName == "DataTemplate"),
             minimumCount: 3);
 
-        AssertAllMatchingTextBlocksCastShadow(
-            "src/DeskBox/Controls/WidgetContents/WeatherWidgetContent.xaml",
-            static e => e.Ancestors().Any(static a => a.Name.LocalName == "DataTemplate"),
-            minimumCount: 6);
 
         AssertAllMatchingTextBlocksCastShadow(
             "src/DeskBox/Controls/WidgetContents/TodoWidgetContent.xaml",

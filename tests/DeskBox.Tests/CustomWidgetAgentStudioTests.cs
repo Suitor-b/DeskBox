@@ -2906,7 +2906,6 @@ public sealed class CustomWidgetAgentStudioTests
             Assert.Contains(official, e => e.Id == CustomWidgetTemplates.DevToolboxTemplateId);
             Assert.Contains(official, e => e.Id == CustomWidgetTemplates.FocusDialTemplateId);
             Assert.Contains(official, e => e.Id == CustomWidgetTemplates.SnippetGridTemplateId);
-            Assert.Contains(official, e => e.Id == CustomWidgetTemplates.WeatherDeskTemplateId);
             Assert.Contains(official, e => e.Id == CustomWidgetTemplates.TodoAgendaTemplateId);
 
             string[] retiredIds =

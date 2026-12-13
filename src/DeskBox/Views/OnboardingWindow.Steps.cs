@@ -928,7 +928,6 @@ public sealed partial class OnboardingWindow
         Step5TodoToggle.IsEnabled = enabled;
         Step5QuickCaptureToggle.IsEnabled = enabled;
         Step5ClipboardToggle.IsEnabled = enabled;
-        Step5WeatherToggle.IsEnabled = enabled;
         Step5MusicToggle.IsEnabled = enabled;
         Step5GlanceToggle.IsEnabled = enabled;
     }
@@ -1043,9 +1042,6 @@ public sealed partial class OnboardingWindow
             Step5ClipboardToggle.IsOn = FeatureWidgetSettings.IsEnabled(
                 _settingsService.Settings,
                 WidgetKind.Clipboard);
-            Step5WeatherToggle.IsOn = FeatureWidgetSettings.IsEnabled(
-                _settingsService.Settings,
-                WidgetKind.Weather);
             Step5MusicToggle.IsOn = FeatureWidgetSettings.IsEnabled(
                 _settingsService.Settings,
                 WidgetKind.Music);

@@ -1206,7 +1206,6 @@ public sealed partial class OnboardingWindow
         WidgetKind.Todo => (SceneTileTodo, SceneTileTodoCheck),
         WidgetKind.QuickCapture => (SceneTileQuickCapture, SceneTileQuickCaptureCheck),
         WidgetKind.Clipboard => (SceneTileClipboard, SceneTileClipboardCheck),
-        WidgetKind.Weather => (SceneTileWeather, SceneTileWeatherCheck),
         WidgetKind.Music => (SceneTileMusic, SceneTileMusicCheck),
         WidgetKind.Glance => (SceneTileGlance, SceneTileGlanceCheck),
         _ => null,
@@ -1217,7 +1216,6 @@ public sealed partial class OnboardingWindow
         WidgetKind.Todo,
         WidgetKind.QuickCapture,
         WidgetKind.Clipboard,
-        WidgetKind.Weather,
         WidgetKind.Music,
         WidgetKind.Glance,
     ];

@@ -77,7 +77,6 @@ public sealed class AotRetailIsolationContractTests
                      "src/DeskBox/Services/FileService.ShellTransfer.cs",
                      "src/DeskBox/Services/LocalizationService.cs",
                      "src/DeskBox/Services/OrganizerService.cs",
-                     "src/DeskBox/Services/WeatherWidgetContentProvider.cs"
                  })
         {
             string source = File.ReadAllText(TestPaths.FromRepository(relativePath));

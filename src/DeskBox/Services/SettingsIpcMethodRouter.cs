@@ -1022,19 +1022,6 @@ public sealed class SettingsIpcMethodRouter
                     payload ?? string.Empty,
                     includeStudioRecentContext: true), null);
 
-            case SettingsIpcMethods.AppUploadDiagnostics:
-                if (_appActions is null) return unavailable(method);
-                if (!long.TryParse(payload, out long feedbackId))
-                {
-                    return (false, null, "missing feedback id");
-                }
-
-                // The host's temp directory is unreachable from the main
-                // process; the export uses a main-side scratch directory.
-                return (await _appActions.UploadDiagnosticsForFeedbackAsync(
-                    feedbackId,
-                    Path.Combine(Path.GetTempPath(), "DeskBoxFeedback")), null, null);
-
             case SettingsIpcMethods.AppRuntimeHealth:
                 if (_appActions is null) return unavailable(method);
                 return (true, SerializeNullable(

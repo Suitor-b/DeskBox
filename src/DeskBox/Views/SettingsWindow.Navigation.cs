@@ -75,7 +75,7 @@ public sealed partial class SettingsWindow
         "FileStackSettings",
         // FeatureWidgets family
         "QuickCaptureSettings", "TodoSettings", "MusicSettings",
-        "WeatherSettings", "GlanceSettings", "ClipboardSettings"
+        "GlanceSettings", "ClipboardSettings"
     ];
 
     private void InitializeSettingsSectionElements()

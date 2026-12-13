@@ -2093,7 +2093,6 @@ public partial class App : Application
                 "post-channel-migration-notice",
                 ShowPostChannelMigrationNoticeIfNeeded);
 
-            RunOptionalStartupStep("background-update-check", ScheduleBackgroundUpdateCheck);
             RunOptionalStartupStep("background-widget-catalog-sync", ScheduleBackgroundWidgetCatalogSync);
             RunOptionalStartupStep(
                 "update-installer-prune",
@@ -2854,86 +2853,6 @@ public partial class App : Application
         DrainLogQueue();
     }
 
-    private void ScheduleBackgroundUpdateCheck()
-    {
-        if (DistributionService.IsMicrosoftStore || DistributionService.IsPackaged)
-        {
-            return;
-        }
-
-        if (!SettingsService.Settings.AutoCheckForUpdates)
-        {
-            return;
-        }
-
-        TimeSpan baseDelay = IsStartupMode ? TimeSpan.FromSeconds(45) : TimeSpan.FromSeconds(12);
-        TimeSpan initialDelay = BackgroundUpdateCheckPolicy.GetInitialStartupDelay(
-            baseDelay,
-            SettingsService.Settings.LastUpdateCheckAt,
-            DateTimeOffset.Now);
-        _ = Task.Run(() => BackgroundUpdateCheckLoopAsync(initialDelay));
-    }
-
-    /// <summary>
-    /// Periodic update-check loop: a definitive answer waits a day, a failed
-    /// or inconclusive check retries in two hours. The wait targets a
-    /// wall-clock deadline and recomputes the remaining delay after every
-    /// wake because timers pause while the system sleeps — a blind
-    /// full-interval delay would silently stretch across suspend.
-    /// </summary>
-    private async Task BackgroundUpdateCheckLoopAsync(TimeSpan initialDelay)
-    {
-        DateTimeOffset nextCheckAt = DateTimeOffset.Now + initialDelay;
-        while (!IsShuttingDown)
-        {
-            while (!IsShuttingDown)
-            {
-                TimeSpan remaining = nextCheckAt - DateTimeOffset.Now;
-                if (remaining <= TimeSpan.Zero)
-                {
-                    break;
-                }
-
-                await Task.Delay(remaining);
-            }
-
-            if (IsShuttingDown)
-            {
-                return;
-            }
-
-            // Re-read the toggle every cycle: turning auto-check off stops
-            // the loop for this session; the next launch reschedules it.
-            if (!SettingsService.Settings.AutoCheckForUpdates)
-            {
-                return;
-            }
-
-            AppUpdateCheckStatus? status = null;
-            try
-            {
-                var result = await AppUpdateService.CheckForUpdatesAsync();
-                status = result.Status;
-                SettingsService.Settings.LastUpdateCheckAt = DateTimeOffset.Now;
-                SettingsService.SaveDebounced(notifySubscribers: false);
-
-                if (result.IsUpdateAvailable && result.Manifest is not null)
-                {
-                    Log($"[Update] New version available: {result.Manifest.Version}");
-                }
-                else if (result.Status == AppUpdateCheckStatus.Failed)
-                {
-                    Log($"[Update] Background check failed: {result.ErrorMessage}");
-                }
-            }
-            catch (Exception ex)
-            {
-                Log($"[Update] Background check crashed: {ex}");
-            }
-
-            nextCheckAt = DateTimeOffset.Now + BackgroundUpdateCheckPolicy.GetDelayUntilNextCheck(status);
-        }
-    }
     private void ScheduleBackgroundWidgetCatalogSync()
     {
         TimeSpan initialDelay = IsStartupMode ? TimeSpan.FromSeconds(50) : TimeSpan.FromSeconds(20);
@@ -5797,7 +5716,6 @@ public partial class App : Application
             Localized.PruneDeadTargets();
             WidgetTextShadow.CompactTrackedReferences();
             LocalizationService?.TrimInactiveLocaleDictionaries();
-            CitySearchService.ReleaseIdleCache(force: false);
             if (ClipboardOcrService.ReleaseIdleEngine(TimeSpan.FromSeconds(60)))
             {
                 RequestDeferredFeatureMemoryReclaim("ocr-engine-idle");
@@ -6124,7 +6042,6 @@ public partial class App : Application
                 PerformanceLogger.GlanceCompactBackgroundDecodeCount,
                 PerformanceLogger.GlanceCompactBackgroundEstimatedBytes,
                 GlanceWidgetStore.CachedWidgetStoreCount,
-                WeatherCacheStore.PathGateCount,
                 visibility);
         }
         catch
@@ -6803,7 +6720,6 @@ public partial class App : Application
         Localized.PruneDeadTargets();
         WidgetTextShadow.CompactTrackedReferences();
         LocalizationService?.TrimInactiveLocaleDictionaries();
-        CitySearchService.ReleaseIdleCache(force: true);
         TodoWidgetStore.ClearSnapshotCache();
         CustomWidgetDataStore.TrimInMemoryPayloads();
         DeskBox.Services.Lyrics.LocalFileLyricsProvider.ClearDirectoryIndexCache();
@@ -7152,7 +7068,6 @@ public partial class App : Application
                 Localized.PruneDeadTargets();
                 WidgetTextShadow.CompactTrackedReferences();
                 app.LocalizationService?.TrimInactiveLocaleDictionaries();
-                CitySearchService.ReleaseIdleCache(force: false);
                 PerformanceLogger.SampleMemory("light-cleanup-completed");
                 LogVerbose(
                     "[Memory] Delayed maintenance completed " +

@@ -14,10 +14,6 @@ public sealed class InProcessSettingsAppActions : ISettingsAppActions
 {
     private readonly App _app;
     private readonly LocalizationService _localizationService;
-    private FeedbackService? _feedbackService;
-
-    private FeedbackService FeedbackService => _feedbackService ??= new FeedbackService(
-        localeProvider: () => _localizationService.CurrentCultureName);
 
     public InProcessSettingsAppActions(App app, LocalizationService localizationService)
     {
@@ -148,29 +144,6 @@ public sealed class InProcessSettingsAppActions : ISettingsAppActions
             snapshot,
             DeskBoxDataPathService.Current.LogFilePath,
             includeStudioRecentContext: includeStudioRecentContext);
-    }
-
-    public async Task<bool> UploadDiagnosticsForFeedbackAsync(long feedbackId, string tempDirectory)
-    {
-        string archivePath = await ExportDiagnosticBundleAsync(
-            tempDirectory,
-            includeStudioRecentContext: false);
-        try
-        {
-            DeskBoxFeedbackDiagnosticsStatus status = await FeedbackService.UploadDiagnosticsAsync(
-                feedbackId,
-                archivePath,
-                CancellationToken.None);
-            return status == DeskBoxFeedbackDiagnosticsStatus.Uploaded;
-        }
-        finally
-        {
-            try { File.Delete(archivePath); }
-            catch (Exception ex)
-            {
-                App.Log($"[Feedback] Temp diagnostics cleanup failed: {ex.Message}");
-            }
-        }
     }
 
     public AppRuntimeHealthSnapshot? GetRuntimeHealthSnapshot()

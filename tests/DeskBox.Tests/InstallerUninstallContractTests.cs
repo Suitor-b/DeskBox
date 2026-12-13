@@ -124,7 +124,6 @@ public sealed class InstallerUninstallContractTests
         Assert.Contains("RemoveOwnedNotificationActivators", code, StringComparison.Ordinal);
         Assert.Contains("RegGetSubkeyNames(", code, StringComparison.Ordinal);
         Assert.Contains("DeskBoxStartupApprovedRunKey", code, StringComparison.Ordinal);
-        Assert.Contains("DeskBoxFeedbackTemporaryRootPath = '{%TEMP}\\DeskBoxFeedback'", code, StringComparison.Ordinal);
         Assert.Contains("DeskBoxSettingsHostTraceLogPath = '{%TEMP}\\deskbox-settings-host.log'", code, StringComparison.Ordinal);
         Assert.Contains("3bd2d2b294e73d6e.customDestinations-ms", code, StringComparison.Ordinal);
         Assert.Contains("RemoveAppCompatFlagForRootAndExe(HKEY_LOCAL_MACHINE, ExePath)", code, StringComparison.Ordinal);

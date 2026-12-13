@@ -225,7 +225,6 @@ internal sealed class StudioStartGalleryView : IDisposable
             (CustomWidgetTemplates.PomodoroTemplateId, "🍅", "CustomWidget.Template.Pomodoro.Name", "CustomWidget.Template.Pomodoro.Description", "CustomWidget.Workshop.Card.Pomodoro.Prompt", TemplateGalleryCategory.Habits),
             (CustomWidgetTemplates.FocusDialTemplateId, "🎧", "CustomWidget.Template.FocusDial.Name", "CustomWidget.Template.FocusDial.Description", string.Empty, TemplateGalleryCategory.Habits),
             (CustomWidgetTemplates.AiInboxStarterId, "✨", "CustomWidget.Studio.Starter.AiInbox.Label", "CustomWidget.Workshop.Card.AiInbox.Desc", "CustomWidget.Studio.Starter.AiInbox.Prompt", TemplateGalleryCategory.Ai),
-            (CustomWidgetTemplates.WeatherDeskTemplateId, "🌤️", "CustomWidget.Template.WeatherDesk.Name", "CustomWidget.Template.WeatherDesk.Description", string.Empty, TemplateGalleryCategory.Live),
             (CustomWidgetTemplates.NewsRssStarterId, "📰", "CustomWidget.Studio.Starter.NewsRss.Label", "CustomWidget.Workshop.Card.NewsRss.Desc", "CustomWidget.Studio.Starter.NewsRss.Prompt", TemplateGalleryCategory.Live),
             (CustomWidgetTemplates.WorldClockTemplateId, "🌍", "CustomWidget.Template.WorldClock.Name", "CustomWidget.Template.WorldClock.Description", string.Empty, TemplateGalleryCategory.Tools),
             (CustomWidgetTemplates.DevToolboxTemplateId, "🛠️", "CustomWidget.Template.DevToolbox.Name", "CustomWidget.Template.DevToolbox.Description", string.Empty, TemplateGalleryCategory.Tools),

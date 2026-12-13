@@ -97,9 +97,6 @@ public interface ISettingsAppActions
         bool includeStudioRecentContext) =>
         ExportDiagnosticBundleAsync(destinationDirectory);
 
-    /// <summary>Snapshot + bundle export + feedback upload.</summary>
-    Task<bool> UploadDiagnosticsForFeedbackAsync(long feedbackId, string tempDirectory);
-
     AppRuntimeHealthSnapshot? GetRuntimeHealthSnapshot();
 
     Task ForceExternalStateRecoveryAsync();

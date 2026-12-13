@@ -49,7 +49,6 @@ public sealed partial class SettingsWindow : Window
     internal const double NavigationCompactThreshold = 860;
     private const double MinimalContentTopClearance = 44;
     private const double DefaultCaptionInsetDip = 138;
-    private const double UpdateCardBottomClearance = 196;
     private static readonly TimeSpan ResizeSettleDelay = TimeSpan.FromMilliseconds(120);
     private static readonly TimeSpan SectionLayoutSettleDelay = TimeSpan.FromMilliseconds(90);
     private const uint WmGetMinMaxInfo = 0x0024;
@@ -111,7 +110,6 @@ public sealed partial class SettingsWindow : Window
             ["QuickCaptureSettings"] = new("QuickCaptureSettings", "Settings.QuickCapture.Title", "FeatureWidgets", "FeatureWidgets"),
             ["TodoSettings"] = new("TodoSettings", "Settings.Todo.Title", "FeatureWidgets", "FeatureWidgets"),
             ["MusicSettings"] = new("MusicSettings", "Settings.Music.Title", "FeatureWidgets", "FeatureWidgets"),
-            ["WeatherSettings"] = new("WeatherSettings", "Settings.Weather.Title", "FeatureWidgets", "FeatureWidgets"),
             ["GlanceSettings"] = new("GlanceSettings", "Glance.Settings.Title", "FeatureWidgets", "FeatureWidgets"),
             ["ClipboardSettings"] = new("ClipboardSettings", "Clipboard.Settings.Title", "FeatureWidgets", "FeatureWidgets"),
             ["SearchSettings"] = new("SearchSettings", "Settings.Search.Title", null, "SearchSettings"),
@@ -127,7 +125,6 @@ public sealed partial class SettingsWindow : Window
     private readonly DeskBox.Features.Music.MusicSettingsViewModel _musicSettingsViewModel;
     private readonly DeskBox.Features.QuickCapture.QuickCaptureSettingsViewModel _quickCaptureSettingsViewModel;
     private readonly TodoSettingsViewModel _todoSettingsViewModel;
-    private readonly DeskBox.Features.Weather.WeatherSettingsViewModel _weatherSettingsViewModel;
     private readonly DeskBox.Features.Interaction.InteractionSettingsViewModel _interactionSettingsViewModel;
     private readonly DeskBox.Features.FileStack.FileStackSettingsViewModel _fileStackSettingsViewModel;
     private readonly DeskBox.Features.FeatureWidgets.FeatureWidgetsSettingsViewModel _featureWidgetsSettingsViewModel;
@@ -170,7 +167,6 @@ public sealed partial class SettingsWindow : Window
 
     public SettingsWindow(SettingsService settingsService, ThemeService themeService, LocalizationService localizationService,
         TodoSettingsViewModel todoSettings,
-        DeskBox.Features.Weather.WeatherSettingsViewModel weatherSettings,
         SearchSettingsViewModel searchSettings,
         BackupSettingsViewModel backupSettings, IBackupRestoreActions backupRestoreActions,
             IQuickCaptureSettings quickCaptureSettings,
@@ -214,7 +210,6 @@ public sealed partial class SettingsWindow : Window
         _musicSettingsViewModel = musicSettings;
         _quickCaptureSettingsViewModel = quickCaptureSettingsEditor;
         _todoSettingsViewModel = todoSettings;
-        _weatherSettingsViewModel = weatherSettings;
         _interactionSettingsViewModel = interactionSettings;
         _fileStackSettingsViewModel = fileStackSettings;
         _featureWidgetsSettingsViewModel = featureWidgetsSettings;
@@ -231,7 +226,7 @@ public sealed partial class SettingsWindow : Window
         _dataActions = dataActions;
         _themeService = themeService;
         _localizationService = localizationService;
-        ViewModel = new SettingsViewModel(settingsService, themeService, todoSettings, weatherSettings,
+        ViewModel = new SettingsViewModel(settingsService, themeService, todoSettings,
             backupSettings, quickCaptureSettings, quickCaptureSettingsEditor, appearanceSettings,
             capsuleSettings, interactionSettings, fileDisplaySettings, fileStackSettings,
             groupNavigationSettings, featureWidgetsSettings, musicSettings,
@@ -936,9 +931,7 @@ public sealed partial class SettingsWindow : Window
         double pageSidePadding = ResolveResponsivePageSidePadding(width);
         double availableContentWidth = Math.Max(0, contentSurfaceWidth - pageSidePadding * 2);
         bool isNarrow = availableContentWidth < RowStackContentThreshold;
-        double bottomPadding = ViewModel.UpdateActivityCardVisibility == Visibility.Visible
-            ? UpdateCardBottomClearance
-            : isNarrow ? 34 : 38;
+        double bottomPadding = isNarrow ? 34 : 38;
 
         PageScroller.Padding = new Thickness(pageSidePadding, 16, pageSidePadding, bottomPadding);
         SettingsBreadcrumbHost.Padding = new Thickness(pageSidePadding, 16, pageSidePadding, 0);
@@ -962,13 +955,6 @@ public sealed partial class SettingsWindow : Window
             AboutMeButton.HorizontalAlignment = isNarrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
             AboutWebsiteButton.HorizontalAlignment = isNarrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
             AboutPrivacyPolicyButton.HorizontalAlignment = isNarrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
-            UpdateActionsPanel.HorizontalAlignment = isNarrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
-            UpdateActionsPanel.Orientation = isNarrow ? Orientation.Vertical : Orientation.Horizontal;
-            UpdateCheckActionsPanel.HorizontalAlignment = isNarrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
-            UpdateCheckActionsPanel.Orientation = isNarrow ? Orientation.Vertical : Orientation.Horizontal;
-            OneClickUpdateButton.HorizontalAlignment = isNarrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
-            ViewReleaseNotesButton.HorizontalAlignment = isNarrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
-            OpenManualUpdateDownloadButton.HorizontalAlignment = isNarrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
         }
         if (GlobalHotkeyActionsPanel is not null)
         {

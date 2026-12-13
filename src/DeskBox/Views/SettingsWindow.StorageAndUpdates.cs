@@ -808,47 +808,10 @@ public sealed partial class SettingsWindow
         ViewModel.DismissUpdateActivity();
     }
 
-    /// <summary>
-    /// Scrolls the update status card into view. Called after the tray and
-    /// toast paths land on the About section so the update entry point is on
-    /// screen without hunting for it.
-    /// </summary>
     public void BringUpdateStatusIntoView()
     {
-        if (_isClosed)
-        {
-            return;
-        }
-
-        // Section navigation may still be mid-layout; a queued pass runs
-        // after the frame has composed the target panel. The About panel is
-        // instantiated lazily with its section template: on a cold
-        // navigation (update-state push arriving before the section was
-        // ever opened) the named field is still null. Dereferencing it
-        // inside the DispatcherQueue callback threw a NullReferenceException
-        // that XAML stowed and the whole host process died with it
-        // (0xc000027b, batch R10) — null-guard and retry one layout tick.
-        _ = DispatcherQueue.TryEnqueue(() =>
-        {
-            if (_isClosed)
-            {
-                return;
-            }
-
-            if (UpdateCheckActionsPanel is { } panel)
-            {
-                panel.StartBringIntoView();
-                return;
-            }
-
-            _ = DispatcherQueue.TryEnqueue(() =>
-            {
-                if (!_isClosed)
-                {
-                    UpdateCheckActionsPanel?.StartBringIntoView();
-                }
-            });
-        });
+        // Update-check UI was removed from this fork; kept as a no-op for
+        // existing tray/toast callers.
     }
 
     public void QueueUpdateInstallResultDialog(string outcome)

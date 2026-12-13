@@ -255,26 +255,6 @@ public sealed class CrossPlatformAndLocaleCompatibilityTests
             string oldFileDate = FileMetaService.FormatDate(new DateTime(1601, 1, 1, 0, 0, 0, DateTimeKind.Local));
             Assert.Contains("1601", oldFileDate, StringComparison.Ordinal);
 
-            // Out-of-UmAlQura-range forecast dates (2099 > 2077-11-16) must not throw in CustomWidgetWeatherSource.
-            var futureWeather = new WeatherData
-            {
-                LocationName = "Riyadh",
-                Current = new WeatherCurrent { Temperature = 28, WindSpeed = 12.5, WeatherCode = 0, IsDay = 1 },
-                Daily = new WeatherDaily
-                {
-                    Time = ["2099-05-01", "2099-05-02"],
-                    WeatherCode = [0, 1],
-                    TemperatureMax = [32, 33],
-                    TemperatureMin = [20, 21]
-                }
-            };
-            CustomWidgetWeatherSnapshot snapshot = CustomWidgetWeatherSource.BuildSnapshotFromWeatherData(
-                futureWeather,
-                "Riyadh",
-                "ar-SA");
-            Assert.Equal(2, snapshot.ForecastRecords.Count);
-            Assert.Equal("12.5 km/h", snapshot.ResolveToken("windText", "de-DE"));
-
             // Untitled QuickCapture mirror filenames must use Gregorian ISO years even under Hijri/Thai calendars.
             var untitledNote = new QuickCaptureItem
             {
@@ -497,7 +477,6 @@ public sealed class CrossPlatformAndLocaleCompatibilityTests
             Assert.True(lowerResult.Succeeded);
             Assert.Equal("ii", lowerResult.ResultText);
 
-            Assert.Equal("istanbul", CitySearchService.NormalizeSearchText("İSTANBUL"));
         }
         finally
         {

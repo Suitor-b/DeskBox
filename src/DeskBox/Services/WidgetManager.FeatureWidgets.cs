@@ -63,11 +63,6 @@ public sealed partial class WidgetManager
                 SetContentFeatureWidgetEnabledAsync,
                 () => HideAndCloseFeatureWidgetAsync(WidgetKind.Music)),
             new(
-                WidgetKind.Weather,
-                async _ => await CreateSingletonContentFeatureWidgetAsync(WidgetKind.Weather),
-                SetWeatherFeatureWidgetEnabledAsync,
-                () => HideAndCloseFeatureWidgetAsync(WidgetKind.Weather)),
-            new(
                 WidgetKind.Clipboard,
                 async _ => await CreateSingletonContentFeatureWidgetAsync(WidgetKind.Clipboard),
                 SetClipboardFeatureWidgetEnabledAsync,
@@ -2888,11 +2883,6 @@ public sealed partial class WidgetManager
         {
             await RemoveWidgetFromGroupAsync(widgetId, revealStandalone: false);
         }
-    }
-
-    private Task SetWeatherFeatureWidgetEnabledAsync(bool enabled, bool reveal)
-    {
-        return SetContentFeatureWidgetEnabledAsync(WidgetKind.Weather, enabled, reveal);
     }
 
     private Task SetClipboardFeatureWidgetEnabledAsync(bool enabled, bool reveal)

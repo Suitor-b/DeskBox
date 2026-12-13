@@ -75,20 +75,6 @@ public sealed class WidgetContentFactory
             ChromeCategory: WidgetChromeCategory.Display,
             DefaultChromeMode: WidgetChromeMode.Overlay),
         new(
-            WidgetKind.Weather,
-            "Weather",
-            "\uE706",
-            WidgetContentStage.Implemented,
-            CanShowInCreateEntry: false,
-            WidgetContentAvailability.Available,
-            "WidgetContent.Weather.StatusLabel",
-            "WidgetContent.Weather.StatusDescription",
-            HasSettingsPage: true,
-            IsFeatureWidget: true,
-            SettingsSectionTag: "WeatherSettings",
-            ChromeCategory: WidgetChromeCategory.Display,
-            DefaultChromeMode: WidgetChromeMode.Overlay),
-        new(
             WidgetKind.Tags,
             "Tags",
             "\uE8EC",
@@ -303,7 +289,6 @@ public sealed class WidgetContentFactory
         [
             new TodoWidgetContentProvider(),
             new MusicWidgetContentProvider(),
-            new WeatherWidgetContentProvider(),
             new GlanceWidgetContentProvider(),
             new CustomWidgetContentProvider(),
             new ClipboardWidgetContentProvider(),

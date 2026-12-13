@@ -607,11 +607,6 @@ public sealed class AotPublishContractTests
                 "public sealed partial class GlanceInverseBoolToVisibilityConverter",
                 "public sealed partial class GlanceBoolToFontWeightConverter"
             ],
-            ["src/DeskBox/Controls/WidgetContents/WeatherWidgetContent.xaml.cs"] =
-            [
-                "internal sealed partial class TempBarMarginConverter",
-                "internal sealed partial class BoolToVisibilityConverter"
-            ]
         };
 
         foreach ((string relativePath, string[] declarations) in expectedDeclarations)

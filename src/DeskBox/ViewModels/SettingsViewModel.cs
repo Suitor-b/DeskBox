@@ -54,7 +54,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly ThemeService _themeService;
     private readonly DeskBox.Contracts.IQuickCaptureSettings _quickCaptureSettings;
     private readonly DeskBox.Features.QuickCapture.QuickCaptureSettingsViewModel _quickCaptureSettingsEditor;
-    private readonly DeskBox.Features.Weather.WeatherSettingsViewModel _weatherSettings;
     private readonly DeskBox.Features.Appearance.AppearanceSettingsViewModel _appearanceSettings;
     private readonly DeskBox.Features.Capsule.CapsuleSettingsViewModel _capsuleSettings;
     private readonly DeskBox.Features.Interaction.InteractionSettingsViewModel _interactionSettings;
@@ -177,7 +176,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         SettingsService settingsService,
         ThemeService themeService,
         DeskBox.Features.Todo.TodoSettingsViewModel todoSettings,
-        DeskBox.Features.Weather.WeatherSettingsViewModel weatherSettings,
         DeskBox.Features.Backup.BackupSettingsViewModel backupSettings,
         DeskBox.Contracts.IQuickCaptureSettings quickCaptureSettings,
         DeskBox.Features.QuickCapture.QuickCaptureSettingsViewModel quickCaptureSettingsEditor,
@@ -205,7 +203,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _backupSettings = backupSettings;
         _quickCaptureSettings = quickCaptureSettings;
         _quickCaptureSettingsEditor = quickCaptureSettingsEditor;
-        _weatherSettings = weatherSettings;
         _appearanceSettings = appearanceSettings;
         _capsuleSettings = capsuleSettings;
         _interactionSettings = interactionSettings;
@@ -312,7 +309,6 @@ _ = RefreshQuickAccessStateAsync();
         // section's binding surface and persisted writes; the shell answers
         // user location-mode edits by re-running the Windows location
         // lookup and pushing the status line back into the editor.
-        _weatherSettings.AutoLocationUserChanged += OnWeatherAutoLocationUserChanged;
 
         // Interaction-section host linkages: the editor owns the section's
         // binding surface and persisted writes, the shell still owns the
@@ -392,13 +388,7 @@ _ = RefreshQuickAccessStateAsync();
         _settingsService.SettingsChanged -= OnSettingsChanged;
         _themeService.AppearanceChanged -= OnAppearanceChanged;
         _localizationService.LanguageChanged -= OnLanguageChanged;
-        _weatherSettings.AutoLocationUserChanged -= OnWeatherAutoLocationUserChanged;
         _appActions.AutoStartStateChanged -= OnStartupServiceStateChanged;
-        // Cancel the live city search; its owning invocation disposes the
-        // source in its own finally once it unwinds on the canceled token
-        // (the field is only non-null while a search invocation runs).
-        _citySearchCts?.Cancel();
-        _citySearchService?.Dispose();
         _lifetimeCts.Dispose();
     }
 

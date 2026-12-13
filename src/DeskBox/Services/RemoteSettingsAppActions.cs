@@ -308,16 +308,6 @@ public sealed class RemoteSettingsAppActions : ISettingsAppActions
         }
     }
 
-    public async Task<bool> UploadDiagnosticsForFeedbackAsync(long feedbackId, string tempDirectory)
-    {
-        // tempDirectory is ignored: the main side exports into its own
-        // scratch directory (the host's temp path is unreachable there).
-        (bool ok, _, _) = await _client.RequestAsync(
-            SettingsIpcMethods.AppUploadDiagnostics,
-            feedbackId.ToString());
-        return ok;
-    }
-
     public AppRuntimeHealthSnapshot? GetRuntimeHealthSnapshot()
     {
         (bool ok, string? payload, _) = SettingsIpcShell.RequestSyncSafe(_client, SettingsIpcMethods.AppRuntimeHealth);

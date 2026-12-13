@@ -939,9 +939,6 @@ public sealed class SettingsIpcFacadeTests : IDisposable
             return Task.FromResult(ExportResult);
         }
 
-        public Task<bool> UploadDiagnosticsForFeedbackAsync(long feedbackId, string tempDirectory) =>
-            Task.FromResult(UploadResult);
-
         public AppRuntimeHealthSnapshot? GetRuntimeHealthSnapshot() => RuntimeHealth;
 
         public Task ForceExternalStateRecoveryAsync() => Task.CompletedTask;
@@ -1309,7 +1306,6 @@ public sealed class SettingsIpcFacadeTests : IDisposable
             Assert.True(loop.AppActions.LastExportIncludeStudioRecentContext);
             Assert.Equal("C:\\diag.zip", await remote.ExportDiagnosticBundleAsync("C:\\out", includeStudioRecentContext: false));
             Assert.False(loop.AppActions.LastExportIncludeStudioRecentContext);
-            Assert.True(await remote.UploadDiagnosticsForFeedbackAsync(55, "ignored"));
 
             Assert.Null(remote.GetRuntimeHealthSnapshot());
 

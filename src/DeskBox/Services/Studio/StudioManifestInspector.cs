@@ -692,7 +692,6 @@ internal static class StudioManifestInspector
                     CustomWidgetTemplates.NewsRssStarterId => "📰",
                     CustomWidgetTemplates.FocusDialTemplateId => "🎧",
                     CustomWidgetTemplates.SnippetGridTemplateId => "⌨️",
-                    CustomWidgetTemplates.WeatherDeskTemplateId => "🌤️",
                     CustomWidgetTemplates.TodoAgendaTemplateId => "✅",
                     _ => "\u2728"
                 };

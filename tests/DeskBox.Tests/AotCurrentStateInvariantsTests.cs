@@ -271,7 +271,6 @@ public sealed class AotCurrentStateInvariantsTests
         [
             ("Controls/WidgetContents/GlanceWidgetContent.xaml", ["GlanceWidgetViewModel"]),
             ("Controls/WidgetContents/MusicWidgetContent.xaml", ["MusicWidgetViewModel"]),
-            ("Controls/WidgetContents/WeatherWidgetContent.xaml", ["WeatherWidgetViewModel", "WeatherDayViewModel", "WeatherHourViewModel"]),
             ("Controls/WidgetContents/FileSurfaceContent.xaml", ["WidgetViewModel", "WidgetItem", "WidgetStackItem"]),
             ("Controls/FileItemSurface.xaml", ["WidgetItem", "WidgetStackItem"]),
         ];

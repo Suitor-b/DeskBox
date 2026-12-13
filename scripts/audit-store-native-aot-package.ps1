@@ -345,7 +345,6 @@ $requiredFiles = @(
     "Assets/CustomWidgets/Templates/snippet-grid/manifest.json",
     "Assets/CustomWidgets/Templates/sys-pulse/manifest.json",
     "Assets/CustomWidgets/Templates/todo-agenda/manifest.json",
-    "Assets/CustomWidgets/Templates/weather-desk/manifest.json",
     "Assets/CustomWidgets/Templates/world-clock/manifest.json"
 )
 $missingRequiredFiles = @($requiredFiles | Where-Object { $fileEntries -notcontains $_ })

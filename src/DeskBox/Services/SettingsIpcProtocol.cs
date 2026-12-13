@@ -190,7 +190,6 @@ public static class SettingsIpcMethods
     public const string AppRemoveShortcut = "app.remove-shortcut";
     public const string AppSyncShortcut = "app.sync-shortcut";
     public const string AppExportDiagnostics = "app.export-diagnostics";
-    public const string AppUploadDiagnostics = "app.upload-diagnostics";
     public const string AppRuntimeHealth = "app.runtime-health";
     public const string AppForceExternalRecovery = "app.force-external-recovery";
     public const string AppDiagnoseDragDrop = "app.diagnose-drag-drop";

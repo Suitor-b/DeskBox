@@ -113,7 +113,6 @@ public sealed class SettingsIpcClient : IAsyncDisposable
             [SettingsIpcMethods.BackupCreateSnapshotNow] = TimeSpan.FromMinutes(10),
             [SettingsIpcMethods.BackupExport] = TimeSpan.FromMinutes(10),
             [SettingsIpcMethods.AppExportDiagnostics] = TimeSpan.FromMinutes(10),
-            [SettingsIpcMethods.AppUploadDiagnostics] = TimeSpan.FromMinutes(10),
             [SettingsIpcMethods.RestoreAttachmentHealth] = TimeSpan.FromMinutes(10),
             [SettingsIpcMethods.WidgetOrgUndo] = TimeSpan.FromMinutes(10),
             [SettingsIpcMethods.WidgetOrgAbandon] = TimeSpan.FromMinutes(10),

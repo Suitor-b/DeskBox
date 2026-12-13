@@ -153,7 +153,6 @@ public sealed class ModuleBoundaryContractTests
         ["src/DeskBox/Services/ThemeService.cs"] = 3,
         ["src/DeskBox/Services/StoreAppUpdateService.cs"] = 1,
         ["src/DeskBox/Services/SearchHotkeyService.cs"] = 3,
-        ["src/DeskBox/Services/WeatherService.cs"] = 1,
         ["src/DeskBox/Services/JumpListService.cs"] = 1,
         ["src/DeskBox/Services/WidgetChromeMenuBuilder.cs"] = 1,
         ["src/DeskBox/Services/WidgetSettingsMenuHelper.cs"] = 2,
@@ -287,9 +286,6 @@ public sealed class ModuleBoundaryContractTests
             // partials) lives on the Todo section editor as well.
             "src/DeskBox/Services/TodoSettingsCoordinator.cs",
             "src/DeskBox/Features/Todo/TodoSettingsViewModel.cs",
-            // Batch 48: the Weather section's binding surface (incl. the
-            // pushed city-search projection) lives on the section editor.
-            "src/DeskBox/Features/Weather/WeatherSettingsViewModel.cs",
             // Batch 50: the performance section's binding surface (incl. the
             // three working-set trim switches whose change handlers replaced
             // the old On*Changed partials) lives on the section editor.
@@ -491,7 +487,6 @@ public sealed class ModuleBoundaryContractTests
         // 2 = the anonymous client-id persist plus the #449 success-only
         // cooldown persist; both are app-state tmp+move atomic writes, not
         // user-file mutations.
-        ["src/DeskBox/Services/FeedbackService.cs"] = 2,
         ["src/DeskBox/Services/FileService.CaseOnlyRename.cs"] = 2,
         ["src/DeskBox/Services/FileService.TransferProgress.cs"] = 4,
         ["src/DeskBox/Services/FileService.cs"] = 9,
@@ -547,7 +542,6 @@ public sealed class ModuleBoundaryContractTests
         "src/DeskBox/Models/WidgetGroupSettingsItems.cs",
         "src/DeskBox/Models/SearchModels.cs",
         "src/DeskBox/Models/SettingsOption.cs",
-        "src/DeskBox/Models/WeatherData.cs",
         "src/DeskBox/Models/WidgetItem.AotBindableProperties.cs",
         "src/DeskBox/Models/WidgetItem.cs",
     };

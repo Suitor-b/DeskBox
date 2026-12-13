@@ -50,9 +50,6 @@ public sealed class SettingsAboutContactTests
                     element.Attributes().FirstOrDefault(attribute => attribute.Name.LocalName == "Name")?.Value,
                     "SupportDialogContent",
                     StringComparison.Ordinal)));
-        Assert.Contains("Settings.About.FeedbackTitle", xaml, StringComparison.Ordinal);
-        Assert.Contains("ShowFeedbackDialogButton_Click", xaml, StringComparison.Ordinal);
-        Assert.Contains("Settings.About.FeedbackSendButton", xaml, StringComparison.Ordinal);
         Assert.Contains("x:Name=\"AboutRightPanel\"", xaml, StringComparison.Ordinal);
         Assert.Contains("Spacing=\"6\"", xaml, StringComparison.Ordinal);
         // In-app feedback replaced the email channel entirely: no address, no mailto.

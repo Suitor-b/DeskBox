@@ -163,34 +163,6 @@ public sealed class IpcStoreAndRuntimeResilienceTests
     }
 
     [Fact]
-    public void WeatherService_MsnConversion_IgnoresZuluTimestampFallback_ButHonorsExplicitCityOffset()
-    {
-        var zuluOnlyMsn = new MsnWeatherBody
-        {
-            Current = new MsnWeatherCurrent
-            {
-                Temp = 22,
-                Created = "2026-11-18T06:00:00Z"
-            }
-        };
-
-        WeatherData zuluConverted = WeatherService.ConvertMsnToWeatherData(zuluOnlyMsn, 31.23, 121.47);
-        Assert.Null(zuluConverted.UtcOffsetSeconds);
-
-        var explicitOffsetMsn = new MsnWeatherBody
-        {
-            Current = new MsnWeatherCurrent
-            {
-                Temp = 22,
-                Created = "2026-11-18T14:00:00+08:00"
-            }
-        };
-
-        WeatherData explicitConverted = WeatherService.ConvertMsnToWeatherData(explicitOffsetMsn, 31.23, 121.47);
-        Assert.Equal(8 * 3600, explicitConverted.UtcOffsetSeconds);
-    }
-
-    [Fact]
     public void CustomWidgetCalendarAndAudio_HonorCanonicalTokensAndBoundedSynthesisKeys()
     {
         var sampleDate = new DateTimeOffset(2026, 2, 17, 10, 0, 0, TimeSpan.FromHours(8));

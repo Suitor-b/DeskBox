@@ -275,14 +275,6 @@ public sealed class CustomWidgetTemplateAuditRegressionTests
 
         Assert.Equal("\uE890", CustomWidgetNativeRenderer.NormalizeFluentGlyphForOs("\uED1A", isWindows11OrLater: false));
         Assert.Equal("\uE8AB", CustomWidgetNativeRenderer.NormalizeFluentGlyphForOs("\uE7C2", isWindows11OrLater: false));
-
-        for (int wmo = 0; wmo <= 99; wmo++)
-        {
-            string dayGlyph = WeatherCodeMapper.GetGlyph(wmo, isDay: true);
-            string nightGlyph = WeatherCodeMapper.GetGlyph(wmo, isDay: false);
-            Assert.DoesNotContain(dayGlyph, nonExistentPua);
-            Assert.DoesNotContain(nightGlyph, nonExistentPua);
-        }
     }
 
     [Fact]

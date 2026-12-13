@@ -109,7 +109,6 @@ public sealed class NeutralInteractionPaletteContractTests
     public void SegmentationPointerStates_AreNeutralWhileSelectionKeepsTheAccent()
     {
         string helper = Read("src/DeskBox/Services/WidgetSegmentedStyleHelper.cs");
-        string weather = Read("src/DeskBox/Controls/WidgetContents/WeatherWidgetContent.xaml.cs");
 
         Assert.Contains(
             "ApplyNeutralPointerStates",
@@ -128,9 +127,6 @@ public sealed class NeutralInteractionPaletteContractTests
             "\"PivotItemBackgroundSelected\"",
             helper,
             StringComparison.Ordinal);
-        // Weather reuses the shared entry point instead of its own copy.
-        Assert.Contains("ApplyNeutralPointerStates", weather, StringComparison.Ordinal);
-        Assert.DoesNotContain("AccentResourceScope.Apply", weather, StringComparison.Ordinal);
     }
 
     [Fact]

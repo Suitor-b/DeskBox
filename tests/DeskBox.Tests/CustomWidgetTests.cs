@@ -21,7 +21,6 @@ public sealed class CustomWidgetTests
     [InlineData(CustomWidgetTemplates.AgentHudTemplateId)]
     [InlineData(CustomWidgetTemplates.FocusDialTemplateId)]
     [InlineData(CustomWidgetTemplates.SnippetGridTemplateId)]
-    [InlineData(CustomWidgetTemplates.WeatherDeskTemplateId)]
     [InlineData(CustomWidgetTemplates.TodoAgendaTemplateId)]
     public void BuiltInPresetTemplates_ParseWithoutErrors(string templateId)
     {
@@ -970,7 +969,6 @@ public sealed class CustomWidgetTests
                 CustomWidgetTemplates.DevToolboxTemplateId,
                 CustomWidgetTemplates.FocusDialTemplateId,
                 CustomWidgetTemplates.SnippetGridTemplateId,
-                CustomWidgetTemplates.WeatherDeskTemplateId,
                 CustomWidgetTemplates.TodoAgendaTemplateId,
                 CustomWidgetTemplates.HydrationStarterId,
                 CustomWidgetTemplates.AiInboxStarterId,

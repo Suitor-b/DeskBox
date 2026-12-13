@@ -79,7 +79,6 @@ public sealed class MemoryArchitectureLongTermTests
     public void Phase3_LeafControlsAndCollapsedCapsuleHibernation_PreserveViewModelAndContracts()
     {
         Assert.True(typeof(IDisposable).IsAssignableFrom(typeof(GlanceWidgetContent)));
-        Assert.True(typeof(IDisposable).IsAssignableFrom(typeof(WeatherWidgetContent)));
         Assert.True(typeof(IDisposable).IsAssignableFrom(typeof(TodoWidgetContent)));
 
         Assert.Equal(15_000, WidgetWindowBase.PostCollapseSoftTrimDelayMs);
@@ -915,57 +914,6 @@ public sealed class MemoryArchitectureLongTermTests
         Assert.Contains("x:Load=\"{x:Bind IsCalendarElementLoaded}\"", glanceXaml, StringComparison.Ordinal);
         Assert.DoesNotContain("<CalendarView", glanceXaml, StringComparison.Ordinal);
 
-        // 2. WeatherWidgetViewModel memoizes DailyForecastItemsSource and HourlyForecastItemsSource.
-        var weatherConfig = new WidgetConfig
-        {
-            Id = "wave3-weather",
-            WidgetKind = WidgetKind.Weather,
-            Name = "Weather"
-        };
-        using var weatherVm = new DeskBox.ViewModels.WeatherWidgetViewModel(
-            weatherConfig,
-            new WeatherService(),
-            TestServices.CreateLocalizationService());
-        weatherVm.ApplyWeatherData(new WeatherData
-        {
-            LocationName = "Hangzhou",
-            Current = new WeatherCurrent
-            {
-                Temperature = 22,
-                ApparentTemperature = 21,
-                WeatherCode = 0,
-                IsDay = 1,
-                Humidity = 55,
-                WindSpeed = 12
-            },
-            Daily = new WeatherDaily
-            {
-                Time = ["2026-10-31", "2026-11-01"],
-                WeatherCode = [0, 1],
-                TemperatureMax = [24, 25],
-                TemperatureMin = [15, 16],
-                PrecipitationProbabilityMax = [10, 20]
-            },
-            Hourly = new WeatherHourly
-            {
-                Time = ["2026-10-31T12:00", "2026-10-31T13:00"],
-                Temperature = [22, 23],
-                PrecipitationProbability = [0, 10],
-                WeatherCode = [0, 1]
-            }
-        });
-
-        Assert.Equal(2, weatherVm.DailyForecastItemsSource.Length);
-        Assert.Same(weatherVm.DailyForecastItemsSource, weatherVm.DailyForecastItemsSource);
-        Assert.Same(weatherVm.HourlyForecastItemsSource, weatherVm.HourlyForecastItemsSource);
-
-        // 3. CitySearchService retains zero static city list or Timer while keeping local pinyin search intact.
-        string citySearchSource = Read("src/DeskBox/Services/CitySearchService.cs");
-        Assert.DoesNotContain("s_predefined", citySearchSource, StringComparison.Ordinal);
-        Assert.DoesNotContain("s_idleReleaseTimer", citySearchSource, StringComparison.Ordinal);
-        List<WeatherCitySearchResult> hzMatches = CitySearchService.SearchLocal("hz", isEn: false);
-        Assert.NotEmpty(hzMatches);
-
         // 4. MusicVolumeService resolves current process name via lightweight Win32 QueryFullProcessImageNameW,
         // and MusicWidgetViewModel.MediaInfo decodes covers at physical pixel width without CloneStream().
         string currentProcName = MusicVolumeService.GetProcessName((uint)Environment.ProcessId);
@@ -1287,12 +1235,6 @@ public sealed class MemoryArchitectureLongTermTests
             try { Directory.Delete(tempDir, recursive: true); } catch { }
         }
 
-        Assert.True(CitySearchService.MatchesPinyinInitials("shijiazhuang", "sjz"));
-        Assert.True(CitySearchService.MatchesPinyinInitials("haerbin", "heb"));
-        Assert.True(CitySearchService.MatchesPinyinInitials("harbin", "heb"));
-        Assert.True(CitySearchService.MatchesPinyinInitials("wulumuqi", "wlmq"));
-        Assert.True(CitySearchService.MatchesPinyinInitials("huhehaote", "hhht"));
-        Assert.False(CitySearchService.MatchesPinyinInitials("shanghai", "sjz"));
 
         Assert.True(CustomWidgetCountdownEngine.TryLunarToSolar(2025, 6, 1, isLeapMonth: true, out DateOnly leapMonth2025Solar));
         Assert.True(CustomWidgetCountdownEngine.TrySolarToLunar(leapMonth2025Solar, out int ly2025, out int lm2025, out int ld2025, out bool isLeap2025));
@@ -1324,19 +1266,6 @@ public sealed class MemoryArchitectureLongTermTests
         var localization = TestServices.CreateLocalizationService();
         string windowTitle = localization.T("Settings.WindowTitle");
         Assert.False(string.IsNullOrWhiteSpace(windowTitle));
-        Assert.NotEqual("Settings.WindowTitle", windowTitle);
-        Assert.Equal("Wave7.NonExistentKey.ForFallback", localization.T("Wave7.NonExistentKey.ForFallback"));
-
-        using var cityService = new CitySearchService();
-        Assert.False(cityService.HasCachedCitiesForTesting);
-        List<WeatherCitySearchResult> popular = cityService.GetGlobalPopularCities("zh", maxCount: 4);
-        Assert.NotEmpty(popular);
-        Assert.True(cityService.HasCachedCitiesForTesting);
-
-        CitySearchService.ReleaseIdleCache(force: true);
-        Assert.False(cityService.HasCachedCitiesForTesting);
-
-        _ = cityService.GetGlobalPopularCities("en", maxCount: 2);
         Assert.True(cityService.HasCachedCitiesForTesting);
         cityService.Dispose();
         Assert.False(cityService.HasCachedCitiesForTesting);

@@ -20,7 +20,6 @@ const
   DeskBoxStorePackagesAncestorKey = 'Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion';
   DeskBoxStorePackagesRegistryKey = 'Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages';
   DeskBoxTemporaryRootPath = '{%TEMP}\DeskBox';
-  DeskBoxFeedbackTemporaryRootPath = '{%TEMP}\DeskBoxFeedback';
   DeskBoxSettingsHostTraceLogPath = '{%TEMP}\deskbox-settings-host.log';
   DeskBoxJumpListCustomDestinationsPath = '{userappdata}\Microsoft\Windows\Recent\CustomDestinations\3bd2d2b294e73d6e.customDestinations-ms';
   DeskBoxProductRegistryKey = 'Software\DeskBox';
@@ -1244,7 +1243,6 @@ var
   HasCustomAppData: Boolean;
   RecoveryPath: string;
   TemporaryPath: string;
-  FeedbackTemporaryPath: string;
   SettingsHostTraceLog: string;
   JumpListPath: string;
   FailedPaths: string;
@@ -1257,11 +1255,6 @@ begin
       'DeskBox') then
     AppendFailedCleanupPath(FailedPaths, TemporaryPath);
 
-  FeedbackTemporaryPath := ExpandConstant(DeskBoxFeedbackTemporaryRootPath);
-  DeleteExpectedDirectory(
-    FeedbackTemporaryPath,
-    ExpandConstant(DeskBoxFeedbackTemporaryRootPath),
-    'DeskBoxFeedback');
 
   SettingsHostTraceLog := ExpandConstant(DeskBoxSettingsHostTraceLogPath);
   if FileExists(SettingsHostTraceLog) then

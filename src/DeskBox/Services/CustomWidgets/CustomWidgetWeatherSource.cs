@@ -91,340 +91,38 @@ public sealed record CustomWidgetWeatherSnapshot
 }
 
 /// <summary>
-/// Zero-API-key native weather provider for Custom Widgets (<c>"type": "weather"</c>).
-/// Reuses DeskBox's <see cref="WeatherService"/> (MSN Weather + Open-Meteo fallback + geocoding + cache).
+/// Weather capability for custom widgets. Weather retrieval was removed from
+/// this fork, so the source is kept as a compile-time shim that always reports
+/// an unavailable snapshot and never performs any network or geolocation work.
 /// </summary>
 public sealed class CustomWidgetWeatherSource
 {
-    internal const int MaxGeoCacheEntries = 128;
-
     public static CustomWidgetWeatherSource Shared { get; } = new();
 
-    private readonly record struct GeoCacheEntry(
-        double Lat,
-        double Lon,
-        string ResolvedName,
-        long CachedAtUtcTicks);
-
-    private readonly WeatherService _weatherService;
-    private readonly SettingsService? _settingsService;
-    private readonly ConcurrentDictionary<string, GeoCacheEntry> _geoCache =
-        new(StringComparer.OrdinalIgnoreCase);
-
-    internal Func<string, string, CancellationToken, Task<List<WeatherGeocodingItem>>>? SearchCityOverride { get; init; }
-
-    public CustomWidgetWeatherSource(
-        WeatherService? weatherService = null,
-        SettingsService? settingsService = null)
+    public CustomWidgetWeatherSource()
     {
-        _weatherService = weatherService ?? new WeatherService();
-        _settingsService = settingsService;
     }
 
-    public async Task<CustomWidgetWeatherSnapshot> FetchSnapshotAsync(
+    public Task<CustomWidgetWeatherSnapshot> FetchSnapshotAsync(
         string? requestedCity,
         string? cultureName = null,
         bool forceRefresh = false,
         CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         string culture = string.IsNullOrWhiteSpace(cultureName)
             ? LocalizationService.ResolveAmbientCultureName()
             : cultureName;
 
-        try
+        return Task.FromResult(new CustomWidgetWeatherSnapshot
         {
-            (bool found, double lat, double lon, string resolvedCity) = await ResolveCoordinatesAsync(
-                requestedCity,
+            HasData = false,
+            City = requestedCity?.Trim() ?? string.Empty,
+            Status = "error",
+            ErrorMessage = LocalizationService.TranslateForCulture(
                 culture,
-                cancellationToken).ConfigureAwait(false);
-            if (!found)
-            {
-                string notFoundLabel = LocalizationService.TranslateForCulture(culture, "Weather.CitySearch.NoResults");
-                return new CustomWidgetWeatherSnapshot
-                {
-                    HasData = false,
-                    City = resolvedCity,
-                    Status = "error",
-                    ErrorMessage = string.IsNullOrWhiteSpace(resolvedCity)
-                        ? notFoundLabel
-                        : $"{notFoundLabel}: {resolvedCity}"
-                };
-            }
-
-            WeatherData? data = await _weatherService.GetWeatherAsync(
-                lat,
-                lon,
-                resolvedCity,
-                forceRefresh: forceRefresh,
-                cancellationToken: cancellationToken).ConfigureAwait(false);
-
-            if (data?.Current is null)
-            {
-                return new CustomWidgetWeatherSnapshot
-                {
-                    HasData = false,
-                    City = resolvedCity,
-                    Status = "error",
-                    ErrorMessage = LocalizationService.TranslateForCulture(culture, "CustomWidget.Weather.Unavailable")
-                };
-            }
-
-            return BuildSnapshotFromWeatherData(data, resolvedCity, culture);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            return new CustomWidgetWeatherSnapshot
-            {
-                HasData = false,
-                City = requestedCity ?? string.Empty,
-                Status = "error",
-                ErrorMessage = ex.Message
-            };
-        }
-    }
-
-    public static CustomWidgetWeatherSnapshot BuildSnapshotFromWeatherData(
-        WeatherData data,
-        string fallbackCity,
-        string? cultureName = null)
-    {
-        ArgumentNullException.ThrowIfNull(data);
-        string culture = string.IsNullOrWhiteSpace(cultureName)
-            ? LocalizationService.ResolveAmbientCultureName()
-            : cultureName;
-        CultureInfo ci;
-        try
-        {
-            ci = LocalizationService.EnsureGregorianCalendar(CultureInfo.GetCultureInfo(culture));
-        }
-        catch (CultureNotFoundException)
-        {
-            ci = CultureInfo.InvariantCulture;
-        }
-
-        WeatherCurrent cur = data.Current ?? new WeatherCurrent();
-        WeatherDaily? daily = data.Daily;
-
-        double todayHigh = daily is { TemperatureMax.Count: > 0 } ? daily.TemperatureMax[0] : cur.Temperature;
-        double todayLow = daily is { TemperatureMin.Count: > 0 } ? daily.TemperatureMin[0] : cur.Temperature;
-        double todayPrecip = daily is { PrecipitationProbabilityMax.Count: > 0 } ? daily.PrecipitationProbabilityMax[0] : 0;
-        double todayUv = daily is { UvIndexMax.Count: > 0 } ? daily.UvIndexMax[0] : 0;
-        string sunrise = FormatClockPart(daily is { Sunrise.Count: > 0 } ? daily.Sunrise[0] : null);
-        string sunset = FormatClockPart(daily is { Sunset.Count: > 0 } ? daily.Sunset[0] : null);
-
-        var forecast = new List<CustomWidgetRecord>();
-        if (daily?.Time is { Count: > 0 })
-        {
-            int count = Math.Min(7, daily.Time.Count);
-            long nowTicks = DateTimeOffset.UtcNow.UtcTicks;
-            for (int i = 0; i < count; i++)
-            {
-                string rawDate = daily.Time[i];
-                int code = i < daily.WeatherCode.Count ? daily.WeatherCode[i] : cur.WeatherCode;
-                double hi = i < daily.TemperatureMax.Count ? daily.TemperatureMax[i] : todayHigh;
-                double lo = i < daily.TemperatureMin.Count ? daily.TemperatureMin[i] : todayLow;
-                double pop = i < daily.PrecipitationProbabilityMax.Count ? daily.PrecipitationProbabilityMax[i] : 0;
-
-                string weekday = rawDate;
-                string shortDate = rawDate;
-                if (DateOnly.TryParse(rawDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly parsedDate))
-                {
-                    shortDate = parsedDate.ToString("MM-dd", CultureInfo.InvariantCulture);
-                    weekday = i == 0
-                        ? LocalizationService.TranslateForCulture(culture, "Weather.Today")
-                        : parsedDate.ToDateTime(TimeOnly.MinValue).ToString("ddd", ci);
-                }
-
-                var rec = new CustomWidgetRecord
-                {
-                    Id = $"weather-day-{i}",
-                    CreatedAtUtcTicks = nowTicks - i,
-                    UpdatedAtUtcTicks = nowTicks
-                };
-                rec.Fields["date"] = rawDate;
-                rec.Fields["shortDate"] = shortDate;
-                rec.Fields["weekday"] = weekday;
-                rec.Fields["high"] = Math.Round(hi).ToString("0", CultureInfo.InvariantCulture);
-                rec.Fields["low"] = Math.Round(lo).ToString("0", CultureInfo.InvariantCulture);
-                rec.Fields["range"] = string.Create(CultureInfo.InvariantCulture, $"{Math.Round(lo):0}° ~ {Math.Round(hi):0}°");
-                rec.Fields["condition"] = FormatWmoCondition(code, isDay: true, culture);
-                rec.Fields["icon"] = ResolveWeatherEmoji(code, isDay: true);
-                rec.Fields["precip"] = string.Create(CultureInfo.InvariantCulture, $"{Math.Round(pop):0}%");
-                forecast.Add(rec);
-            }
-        }
-
-        string city = !string.IsNullOrWhiteSpace(data.LocationName)
-            ? data.LocationName
-            : fallbackCity;
-
-        return new CustomWidgetWeatherSnapshot
-        {
-            HasData = true,
-            City = city,
-            Temperature = cur.Temperature,
-            ApparentTemperature = cur.ApparentTemperature,
-            HighTemperature = todayHigh,
-            LowTemperature = todayLow,
-            Humidity = cur.Humidity,
-            WindSpeedKmh = cur.WindSpeed,
-            PrecipitationProbability = todayPrecip,
-            UvIndex = todayUv,
-            WeatherCode = cur.WeatherCode,
-            IsDay = cur.IsDay != 0,
-            Sunrise = sunrise,
-            Sunset = sunset,
-            UpdatedAtText = DateTimeOffset.Now.ToString("HH:mm", CultureInfo.InvariantCulture),
-            Status = "ok",
-            ForecastRecords = forecast
-        };
-    }
-
-    private async Task<(bool Found, double Lat, double Lon, string Name)> ResolveCoordinatesAsync(
-        string? requestedCity,
-        string culture,
-        CancellationToken cancellationToken)
-    {
-        string trimmed = requestedCity?.Trim() ?? string.Empty;
-        if (!string.IsNullOrWhiteSpace(trimmed) &&
-            !string.Equals(trimmed, "auto", StringComparison.OrdinalIgnoreCase))
-        {
-            string lang = LocalizationService.ResolveApiLanguageCode(culture);
-            string cacheKey = $"{lang}:{trimmed}";
-            if (_geoCache.TryGetValue(cacheKey, out var cached))
-            {
-                return (true, cached.Lat, cached.Lon, cached.ResolvedName);
-            }
-
-            // Support explicit "lat,lon" coordinate strings
-            int commaIdx = trimmed.IndexOf(',');
-            if (commaIdx > 0 &&
-                double.TryParse(trimmed[..commaIdx].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double explicitLat) &&
-                double.TryParse(trimmed[(commaIdx + 1)..].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double explicitLon) &&
-                explicitLat is >= -90 and <= 90 &&
-                explicitLon is >= -180 and <= 180)
-            {
-                return (true, explicitLat, explicitLon, trimmed);
-            }
-
-            List<WeatherGeocodingItem> matches = await (SearchCityOverride is not null
-                    ? SearchCityOverride(trimmed, lang, cancellationToken)
-                    : _weatherService.SearchCityAsync(trimmed, lang, cancellationToken))
-                .ConfigureAwait(false);
-            if (matches.Count > 0)
-            {
-                WeatherGeocodingItem top = matches[0];
-                string resolvedName = string.IsNullOrWhiteSpace(top.Name) ? trimmed : top.Name;
-                RecordBoundedGeoCache(cacheKey, top.Latitude, top.Longitude, resolvedName);
-                return (true, top.Latitude, top.Longitude, resolvedName);
-            }
-
-            return (false, 0, 0, trimmed);
-        }
-
-        // Reuse DeskBox's user-configured Weather widget location when available
-        try
-        {
-            if (_settingsService?.Settings.Weather is { } weatherSettings &&
-                !string.IsNullOrWhiteSpace(weatherSettings.WeatherCityName) &&
-                double.IsFinite(weatherSettings.WeatherLatitude) &&
-                double.IsFinite(weatherSettings.WeatherLongitude) &&
-                (Math.Abs(weatherSettings.WeatherLatitude) > 0.001 || Math.Abs(weatherSettings.WeatherLongitude) > 0.001))
-            {
-                return (true, weatherSettings.WeatherLatitude, weatherSettings.WeatherLongitude, weatherSettings.WeatherCityName);
-            }
-        }
-        catch
-        {
-        }
-
-        // Try system/IP geolocation, then persisted WeatherCacheStore location before falling back
-        try
-        {
-            (double Lat, double Lon, string Name)? autoLocation = await WindowsLocationHelper
-                .GetLocationAsync()
-                .WaitAsync(cancellationToken)
-                .ConfigureAwait(false);
-            if (autoLocation is { } loc &&
-                double.IsFinite(loc.Lat) &&
-                double.IsFinite(loc.Lon) &&
-                (Math.Abs(loc.Lat) > 0.001 || Math.Abs(loc.Lon) > 0.001))
-            {
-                string locName = !string.IsNullOrWhiteSpace(loc.Name)
-                    ? loc.Name
-                    : LocalizationService.TranslateForCulture(culture, "Weather.CurrentLocation");
-                return (true, loc.Lat, loc.Lon, locName);
-            }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch
-        {
-        }
-
-        try
-        {
-            WeatherCacheState cachedState = await WeatherCacheStore.Current.LoadAsync().ConfigureAwait(false);
-            if (cachedState.LastLocation is { IsValid: true } lastLoc &&
-                (Math.Abs(lastLoc.Latitude) > 0.001 || Math.Abs(lastLoc.Longitude) > 0.001) &&
-                !string.IsNullOrWhiteSpace(lastLoc.Name))
-            {
-                return (true, lastLoc.Latitude, lastLoc.Longitude, lastLoc.Name);
-            }
-        }
-        catch
-        {
-        }
-
-        return culture.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
-            ? (true, 39.9042, 116.4074, LocalizationService.TranslateForCulture(culture, "CustomWidget.Weather.DefaultCity"))
-            : (true, 40.7128, -74.0060, LocalizationService.TranslateForCulture(culture, "CustomWidget.Weather.FallbackCity"));
-    }
-
-    private void RecordBoundedGeoCache(string cacheKey, double lat, double lon, string resolvedName)
-    {
-        if (!_geoCache.ContainsKey(cacheKey) && _geoCache.Count >= MaxGeoCacheEntries)
-        {
-            string? oldestKey = null;
-            long oldestTicks = long.MaxValue;
-            foreach ((string key, GeoCacheEntry entry) in _geoCache)
-            {
-                if (entry.CachedAtUtcTicks < oldestTicks)
-                {
-                    oldestTicks = entry.CachedAtUtcTicks;
-                    oldestKey = key;
-                }
-            }
-
-            if (oldestKey is not null)
-            {
-                _geoCache.TryRemove(oldestKey, out _);
-            }
-        }
-
-        _geoCache[cacheKey] = new GeoCacheEntry(lat, lon, resolvedName, DateTimeOffset.UtcNow.UtcTicks);
-    }
-
-    private static string FormatClockPart(string? isoTime)
-    {
-        if (string.IsNullOrWhiteSpace(isoTime))
-        {
-            return "--:--";
-        }
-
-        int tIdx = isoTime.IndexOf('T');
-        if (tIdx >= 0 && isoTime.Length >= tIdx + 6)
-        {
-            return isoTime.Substring(tIdx + 1, 5);
-        }
-
-        return isoTime;
+                "CustomWidget.Weather.Unavailable")
+        });
     }
 
     public static string ResolveWeatherEmoji(int wmoCode, bool isDay) => wmoCode switch

@@ -57,11 +57,6 @@ internal sealed record SettingsWindowFactoryInput(
                 T,
                 Format,
                 ex => ReportError("[TodoSettings] Update failed:", ex)),
-            new DeskBox.Features.Weather.WeatherSettingsViewModel(
-                FeatureWidgetsSettings,
-                T,
-                Format,
-                ex => ReportError("[WeatherSettings] Update failed:", ex)),
             new SearchSettingsViewModel(
                 SearchSettings,
                 TryEnqueueOnUi,

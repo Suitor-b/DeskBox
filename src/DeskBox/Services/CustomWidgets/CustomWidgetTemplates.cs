@@ -54,7 +54,6 @@ public static class CustomWidgetTemplates
     public const string AgentHudTemplateId = "agent-hud";
     public const string FocusDialTemplateId = "focus-dial";
     public const string SnippetGridTemplateId = "snippet-grid";
-    public const string WeatherDeskTemplateId = "weather-desk";
     public const string TodoAgendaTemplateId = "todo-agenda";
 
     private static readonly BuiltInTemplateMetadata[] BuiltInTemplateCatalog =
@@ -67,7 +66,6 @@ public static class CustomWidgetTemplates
         new(DevToolboxTemplateId, "CustomWidget.Template.DevToolbox.Name", "CustomWidget.Template.DevToolbox.Description", "🛠️", "#7C3AED", "CustomWidget.Template.DevToolbox.Tag", "\uE756"),
         new(FocusDialTemplateId, "CustomWidget.Template.FocusDial.Name", "CustomWidget.Template.FocusDial.Description", "🎧", "#06B6D4", "CustomWidget.Template.FocusDial.Tag", "\uE9D2"),
         new(SnippetGridTemplateId, "CustomWidget.Template.SnippetGrid.Name", "CustomWidget.Template.SnippetGrid.Description", "⚡", "#8B5CF6", "CustomWidget.Template.SnippetGrid.Tag", "\uE8FD"),
-        new(WeatherDeskTemplateId, "CustomWidget.Template.WeatherDesk.Name", "CustomWidget.Template.WeatherDesk.Description", "🌤️", "#0284C7", "CustomWidget.Template.WeatherDesk.Tag", "\uE753"),
         new(TodoAgendaTemplateId, "CustomWidget.Template.TodoAgenda.Name", "CustomWidget.Template.TodoAgenda.Description", "📆", "#10B981", "CustomWidget.Template.TodoAgenda.Tag", "\uE9D5"),
         new(HydrationStarterId, "CustomWidget.AiWizard.Chip.Water.Label", "CustomWidget.Workshop.Card.Water.Desc", "💧", "#0EA5E9", "", "\uEB42"),
         new(AiInboxStarterId, "CustomWidget.Studio.Starter.AiInbox.Label", "CustomWidget.Workshop.Card.AiInbox.Desc", "✨", "#8B5CF6", "", "\uE8F2"),

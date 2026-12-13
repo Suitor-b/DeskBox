@@ -231,13 +231,6 @@ public sealed partial class SettingsWindow
             TodoAttachmentStorageModeComboBox.DataContext = _featureWidgetsSettingsViewModel;
         }
 
-        if (sectionTag == "WeatherSettings")
-        {
-            section.DataContext = _weatherSettingsViewModel;
-            SyncMusicWeatherFeatureEnableState(sectionTag);
-            _ = ViewModel.EnsureWeatherNearbyCitiesInitializedAsync();
-        }
-
         if (sectionTag == "Maintenance")
         {
             section.DataContext = _backupSettingsViewModel;

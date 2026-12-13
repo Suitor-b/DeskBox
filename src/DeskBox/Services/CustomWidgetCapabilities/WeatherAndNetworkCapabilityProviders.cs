@@ -19,7 +19,6 @@ internal sealed class WeatherCapabilityProvider : ICustomWidgetCapabilityProvide
     private int _pendingWeatherManualAction;
     private long _lastWeatherAttemptUtcTicks;
     private string? _lastFetchedWeatherCityKey;
-    private bool _isWeatherStandIn;
 
     internal WeatherCapabilityProvider(CustomWidgetViewModel vm) => _vm = vm;
 
@@ -107,16 +106,13 @@ internal sealed class WeatherCapabilityProvider : ICustomWidgetCapabilityProvide
 
             if (_vm.IsStudioGalleryThumbnailPreview &&
                 !_vm.IsDisposedInternal &&
-                ManifestUsesWeather() &&
-                !_isWeatherStandIn)
+                ManifestUsesWeather())
             {
-                SeedStudioPreviewWeatherStandIn();
-                _isWeatherStandIn = true;
+                return;
             }
+
             return;
         }
-
-        _isWeatherStandIn = false;
 
         CustomWidgetSourceSpec? spec = _vm.ManifestInternal.Sources
             .FirstOrDefault(static s => string.Equals(s.Type, "weather", StringComparison.OrdinalIgnoreCase));
@@ -277,68 +273,6 @@ internal sealed class WeatherCapabilityProvider : ICustomWidgetCapabilityProvide
             }
         }
     }
-
-    private void SeedStudioPreviewWeatherStandIn()
-    {
-        string culture = _vm.ActiveCultureName;
-        bool isZh = !string.IsNullOrWhiteSpace(culture) && culture.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
-        string sampleCity = LocalizationService.TranslateForCulture(
-            culture,
-            isZh ? "CustomWidget.Weather.DefaultCity" : "CustomWidget.Weather.FallbackCity");
-
-        DateOnly today = DateOnly.FromDateTime(DateTime.Now);
-        var sampleData = new WeatherData
-        {
-            LocationName = sampleCity,
-            Current = new WeatherCurrent
-            {
-                Temperature = 22,
-                ApparentTemperature = 21,
-                Humidity = 52,
-                WindSpeed = 11,
-                WeatherCode = 1,
-                IsDay = 1
-            },
-            Daily = new WeatherDaily
-            {
-                Time =
-                [
-                    today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    today.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    today.AddDays(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    today.AddDays(3).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                ],
-                WeatherCode = [1, 2, 0, 61],
-                TemperatureMax = [24, 25, 23, 19],
-                TemperatureMin = [15, 16, 14, 13],
-                PrecipitationProbabilityMax = [10, 20, 5, 65],
-                UvIndexMax = [5, 6, 6, 3],
-                Sunrise = ["2026-01-01T06:28", "2026-01-01T06:29", "2026-01-01T06:30", "2026-01-01T06:31"],
-                Sunset = ["2026-01-01T18:42", "2026-01-01T18:41", "2026-01-01T18:40", "2026-01-01T18:39"]
-            }
-        };
-
-        CustomWidgetWeatherSnapshot standIn = CustomWidgetWeatherSource.BuildSnapshotFromWeatherData(sampleData, sampleCity, culture);
-        string targetCollection = _vm.ManifestInternal.Sources
-            .FirstOrDefault(static s => string.Equals(s.Type, "weather", StringComparison.OrdinalIgnoreCase))
-            ?.TargetCollection ?? "forecast";
-        if (string.IsNullOrWhiteSpace(targetCollection))
-        {
-            targetCollection = "forecast";
-        }
-
-        _vm.RunWithHeadlessStateGate(() =>
-        {
-            _weatherSnapshot = standIn;
-            if (standIn.ForecastRecords.Count > 0)
-            {
-                _vm.CollectionsInternal[targetCollection] = new List<CustomWidgetRecord>(standIn.ForecastRecords);
-                _vm.SampleSeededCollectionsInternal.Add(targetCollection);
-            }
-        });
-        _vm.RefreshCapsuleProjection(bumpLiveState: false);
-    }
-
 }
 
 internal enum PreviewSourceStatus { None, NeedsSetup, Unverified, Verified }
