@@ -87,7 +87,6 @@ public sealed partial class SettingsWindow : Window
     private bool _isRefreshingHotkeyControls;
     private bool _isRefreshingFeatureWidgetList;
     private bool _isSyncingNavigationSelection;
-    private bool _isSelectingCity;
     private bool _isRefreshingBackupSnapshots;
     private string _currentSettingsSection = "General";
     private readonly Dictionary<string, FrameworkElement> _settingsSectionElements = new(StringComparer.Ordinal);

@@ -5986,7 +5986,6 @@ public partial class App : Application
         int GlanceCompactBackgroundDecodeCount,
         long GlanceCompactBackgroundEstimatedBytes,
         int GlanceStoreCount,
-        int WeatherPathGateCount,
         WidgetMemoryVisibilitySnapshot Visibility);
 
     private sealed class BackgroundMemoryCleanupOutcomeState
@@ -6130,8 +6129,6 @@ public partial class App : Application
             $"releasedCachedContents={state.ReleasedCachedContentCount} " +
             $"glanceStoresBefore={before.GlanceStoreCount} " +
             $"glanceStoresAfter={after.GlanceStoreCount} " +
-            $"weatherGatesBefore={before.WeatherPathGateCount} " +
-            $"weatherGatesAfter={after.WeatherPathGateCount} " +
             $"maintainedHosts={state.MaintainedContentHostCount} " +
             $"loadedWidgets={after.Visibility.LoadedWindowCount} " +
             $"logicalVisibleWidgets={after.Visibility.LogicalVisibleCount} " +
